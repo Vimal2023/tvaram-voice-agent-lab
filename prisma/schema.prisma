@@ -1,0 +1,45 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../app/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Agent {
+  id             String    @id @default(cuid())
+  name           String
+  system_prompt String    @db.Text
+  created_at     DateTime  @default(now())
+  sessions       Session[]
+
+  @@map("agents")
+}
+
+model Session {
+  id              String             @id @default(cuid())
+  agent_id        String
+  agent           Agent              @relation(fields: [agent_id], references: [id], onDelete: Cascade)
+  status          String             @default("active")
+  started_at      DateTime           @default(now())
+  ended_at        DateTime?
+  interaction_logs InteractionLog[]
+
+  @@map("sessions")
+}
+
+model InteractionLog {
+  id          String    @id @default(cuid())
+  session_id  String
+  session     Session   @relation(fields: [session_id], references: [id], onDelete: Cascade)
+  role        String
+  content     String    @db.Text
+  latency_ms  Int
+  created_at  DateTime  @default(now())
+
+  @@map("interaction_logs")
+}
